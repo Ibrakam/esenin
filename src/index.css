@@ -1,0 +1,626 @@
+:root {
+  --bg0: #071628;
+  --bg1: #0b1f35;
+  --ink: #f1efe7;
+  --ink-dim: rgba(241, 239, 231, 0.78);
+  --gold: #d3b067;
+  --cream: #f2ead2;
+  --forest: #1f3a2c;
+  --red: #9d2d2d;
+  --card: rgba(13, 25, 40, 0.62);
+  --card2: rgba(242, 234, 210, 0.06);
+  --stroke: rgba(242, 234, 210, 0.12);
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-ui: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.05vw + 12px, 19px);
+  line-height: 1.65;
+  font-weight: 400;
+  color: var(--ink);
+  background: radial-gradient(1100px 700px at 20% 15%, rgba(211, 176, 103, 0.10), transparent 62%),
+    radial-gradient(900px 600px at 80% 20%, rgba(32, 78, 55, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden; /* we scroll inside #scroller for consistent snap + ScrollTrigger */
+  position: relative;
+}
+
+/* Global background like Hero (applies to all sections) */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image: var(--global-bg-image, url('/images/hero.png'));
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  filter: saturate(0.95) contrast(1.05);
+}
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 900px at 50% -20%, rgba(211, 176, 103, 0.18), transparent 62%),
+    radial-gradient(900px 520px at 15% 80%, rgba(31, 58, 44, 0.22), transparent 62%),
+    linear-gradient(180deg, rgba(7, 22, 40, 0.15), rgba(7, 22, 40, 0.86));
+}
+
+a {
+  color: var(--cream);
+  text-decoration: none;
+}
+a:hover { color: var(--gold); }
+
+.scroller {
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.snapSection {
+  scroll-snap-align: start;
+  min-height: 100dvh;
+  padding: 96px 18px 48px;
+  position: relative;
+}
+
+@media (min-width: 720px) {
+  .snapSection { padding: 120px 36px 64px; }
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.h-serif {
+  font-family: var(--font-serif);
+  letter-spacing: 0.2px;
+}
+
+.muted { color: var(--ink-dim); }
+
+/* UI text uses a clean sans for contrast/readability */
+.btn,
+.pill,
+.hud,
+.nodeBtn,
+.modalHeader,
+.modalBody,
+.progressBar,
+.muted {
+  font-family: var(--font-ui);
+  letter-spacing: 0.1px;
+}
+
+.muted {
+  line-height: 1.6;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--card), rgba(7, 22, 40, 0.30));
+  border: 1px solid var(--stroke);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid rgba(211, 176, 103, 0.35);
+  background: linear-gradient(180deg, rgba(211, 176, 103, 0.20), rgba(211, 176, 103, 0.06));
+  color: var(--ink);
+  padding: 13px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  font-size: 15px;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(211, 176, 103, 0.6);
+  background: linear-gradient(180deg, rgba(211, 176, 103, 0.30), rgba(211, 176, 103, 0.10));
+}
+.btn:active { transform: translateY(0); }
+.btn.secondary {
+  border-color: rgba(242, 234, 210, 0.18);
+  background: rgba(242, 234, 210, 0.06);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 234, 210, 0.16);
+  background: rgba(242, 234, 210, 0.06);
+}
+
+.glow {
+  box-shadow: 0 0 0 1px rgba(211, 176, 103, 0.10), 0 0 60px rgba(211, 176, 103, 0.08);
+}
+
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.10;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.035), rgba(0,0,0,0.035) 1px, transparent 1px, transparent 4px);
+  mix-blend-mode: overlay;
+}
+
+/* Modal */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.58);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 80;
+}
+.modal {
+  width: min(860px, 100%);
+  max-height: min(84dvh, 760px);
+  overflow: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(242, 234, 210, 0.16);
+  background: linear-gradient(180deg, rgba(11, 31, 53, 0.90), rgba(7, 22, 40, 0.85));
+  box-shadow: 0 30px 120px rgba(0,0,0,0.6);
+}
+.modalHeader {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(180deg, rgba(11, 31, 53, 0.92), rgba(11, 31, 53, 0.70));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(242, 234, 210, 0.12);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modalBody { padding: 16px; }
+
+/* HUD */
+.hud {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 60;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.hudRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.progressBar {
+  width: min(520px, 48vw);
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 234, 210, 0.16);
+  background: rgba(242, 234, 210, 0.06);
+}
+.progressBar > div {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(211, 176, 103, 0.92), rgba(242, 234, 210, 0.6));
+}
+
+/* Hero */
+.heroBg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1200px 900px at 50% -20%, rgba(211, 176, 103, 0.20), transparent 62%),
+    radial-gradient(900px 520px at 15% 80%, rgba(31, 58, 44, 0.30), transparent 62%),
+    linear-gradient(180deg, rgba(7, 22, 40, 0.0), rgba(7, 22, 40, 0.86));
+}
+.heroBgImage {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(0.95) contrast(1.05);
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}
+.heroMotif {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  mask-image: radial-gradient(560px 360px at 30% 20%, black, transparent 75%);
+}
+.heroMotif::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background:
+    radial-gradient(circle at 18% 60%, rgba(211,176,103,0.16), transparent 40%),
+    radial-gradient(circle at 82% 50%, rgba(242,234,210,0.08), transparent 45%),
+    repeating-linear-gradient(110deg, rgba(242,234,210,0.06), rgba(242,234,210,0.06) 2px, transparent 2px, transparent 18px);
+  filter: blur(0.2px);
+}
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.particle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(242,234,210,0.75), rgba(211,176,103,0.08));
+  opacity: 0.55;
+  filter: blur(0.2px);
+}
+
+/* Timeline */
+.timelineGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .timelineGrid {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 22px;
+    align-items: start;
+  }
+}
+.timelineNodes {
+  padding: 14px;
+}
+.nodeBtn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 234, 210, 0.12);
+  background: rgba(242, 234, 210, 0.05);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nodeBtn:hover { transform: translateY(-1px); border-color: rgba(211, 176, 103, 0.45); }
+.nodeDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(211, 176, 103, 0.68);
+  box-shadow: 0 0 0 1px rgba(211,176,103,0.18), 0 0 32px rgba(211,176,103,0.22);
+}
+.nodeDot.done { background: rgba(31, 190, 119, 0.7); box-shadow: 0 0 0 1px rgba(31,190,119,0.18), 0 0 32px rgba(31,190,119,0.20); }
+
+/* Life path (timeline like the reference screenshot) */
+.lifeTitle {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(34px, 4.8vw, 62px);
+  color: var(--gold);
+  text-shadow: 0 16px 80px rgba(0, 0, 0, 0.45);
+}
+
+.lifePathCard {
+  margin-top: 16px;
+  padding: 22px 16px 16px;
+  position: relative;
+}
+
+.lifeTrack {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 10px 8px;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge legacy */
+}
+.lifeTrack::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+/* Fade edges instead of a visible scrollbar */
+.lifePathCard::before,
+.lifePathCard::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 36px;
+  pointer-events: none;
+  z-index: 2;
+}
+.lifePathCard::before {
+  left: 10px;
+  background: linear-gradient(90deg, rgba(7, 22, 40, 0.78), rgba(7, 22, 40, 0));
+}
+.lifePathCard::after {
+  right: 10px;
+  background: linear-gradient(270deg, rgba(7, 22, 40, 0.78), rgba(7, 22, 40, 0));
+}
+
+.lifeLine {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 46px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(211,176,103,0.55), rgba(242,234,210,0.12));
+  box-shadow: 0 0 0 1px rgba(242,234,210,0.08);
+  pointer-events: none;
+}
+
+.lifeNode {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 122px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.lifeNode:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.lifeCircle {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: radial-gradient(circle at 30% 30%, rgba(242,234,210,0.24), rgba(211,176,103,0.18));
+  border: 2px solid rgba(211,176,103,0.75);
+  box-shadow: 0 0 0 1px rgba(211,176,103,0.12), 0 0 80px rgba(211,176,103,0.16);
+}
+.lifeNode.locked .lifeCircle {
+  background: rgba(242,234,210,0.06);
+  border-color: rgba(242,234,210,0.18);
+  box-shadow: none;
+}
+.lifeCircle.current {
+  box-shadow: 0 0 0 1px rgba(211,176,103,0.16), 0 0 110px rgba(211,176,103,0.22);
+}
+.lifeCircle.done {
+  background: radial-gradient(circle at 30% 30%, rgba(242,234,210,0.22), rgba(211,176,103,0.22));
+}
+
+.lifeYear {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: rgba(7, 22, 40, 0.85);
+  background: rgba(211,176,103,0.92);
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+.lifeNode.locked .lifeYear {
+  color: rgba(241,239,231,0.75);
+  background: rgba(242,234,210,0.08);
+}
+
+.lifeCheck {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 900;
+  color: #0b1f35;
+  background: rgba(72, 214, 140, 0.95);
+  border: 2px solid rgba(7, 22, 40, 0.35);
+}
+
+.lifeLock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.lifeLabel {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: rgba(211,176,103,0.92);
+  text-align: center;
+  font-size: 16px;
+}
+.lifeLabel.locked {
+  color: rgba(241,239,231,0.28);
+}
+
+@media (max-width: 780px) {
+  .lifePathCard { padding: 18px 12px 12px; }
+  .lifeTrack { justify-content: flex-start; padding: 14px 6px 8px; }
+  .lifeLine { left: 18px; right: 18px; top: 42px; }
+  .lifeNode { min-width: 116px; }
+  .lifeCircle { width: 58px; height: 58px; }
+  .lifeLabel { font-size: 15px; }
+}
+
+/* Period */
+.periodGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 920px) {
+  .periodGrid { grid-template-columns: 1.05fr 0.95fr; gap: 22px; }
+}
+.photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  border: 1px solid rgba(242, 234, 210, 0.14);
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(600px 240px at 30% 30%, rgba(211,176,103,0.18), transparent 60%),
+    linear-gradient(180deg, rgba(242,234,210,0.08), rgba(7,22,40,0.40));
+}
+.periodPhotoImage {
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,0.45), transparent 60%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.fragment {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+.fragmentHint {
+  max-width: 720px;
+  font-size: 13px;
+}
+
+.periodActions {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.quizActionsRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.quizLockHint {
+  font-size: 12px;
+  max-width: 420px;
+  text-align: right;
+}
+
+.fragmentSpot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 6;
+  border: 1px solid rgba(211, 176, 103, 0.35);
+  background: radial-gradient(circle, rgba(211,176,103,0.22), rgba(242,234,210,0.06));
+  box-shadow: 0 0 0 1px rgba(211,176,103,0.10), 0 0 40px rgba(211,176,103,0.16);
+  backdrop-filter: blur(6px);
+  transform: translate(-50%, -50%);
+}
+.fragmentSpot:hover {
+  border-color: rgba(211, 176, 103, 0.62);
+  box-shadow: 0 0 0 1px rgba(211,176,103,0.14), 0 0 70px rgba(211,176,103,0.22);
+}
+.fragmentSpotInner {
+  font-size: 18px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
+}
+/* (was an absolute overlay badge; now we show a small inline pill to avoid layout overlap) */
+
+/* Toast */
+.toast {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 90;
+  width: min(420px, calc(100vw - 28px));
+  padding: 14px 14px;
+}
+
+/* Preloader */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(900px 620px at 35% 20%, rgba(211,176,103,0.18), transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+}
+.quill {
+  width: 280px;
+  height: 180px;
+  border-radius: 22px;
+  border: 1px solid rgba(242, 234, 210, 0.14);
+  background: rgba(242, 234, 210, 0.04);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.quillLine {
+  width: 220px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(211,176,103,0.9), transparent);
+  position: absolute;
+  bottom: 34px;
+  opacity: 0.8;
+}
